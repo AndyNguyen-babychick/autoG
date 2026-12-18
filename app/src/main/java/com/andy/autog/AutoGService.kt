@@ -2,10 +2,14 @@ package com.andy.autog
 
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.GestureDescription
+import android.graphics.Bitmap
+import android.graphics.Color
 import android.graphics.Path
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.util.DisplayMetrics
+import android.view.Display
 import android.view.accessibility.AccessibilityEvent
 
 class AutoGService : AccessibilityService() {
@@ -69,89 +73,146 @@ class AutoGService : AccessibilityService() {
         dispatchGesture(gesture, null, null)
     }
 
+    /**
+     * Chụp màn hình kiểm tra chữ "Defeat" (màu đỏ) tại vùng x: 0.40..0.60, y: 0.42..0.48
+     */
+    private fun checkPvpDefeatAndContinue() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            takeScreenshot(
+                Display.DEFAULT_DISPLAY,
+                mainExecutor,
+                object : TakeScreenshotCallback {
+                    override fun onSuccess(result: ScreenshotResult) {
+                        val hwBuffer = result.hardwareBuffer
+                        val colorSpace = result.colorSpace
+                        val bitmap = Bitmap.wrapHardwareBuffer(hwBuffer, colorSpace)
+                            ?.copy(Bitmap.Config.ARGB_8888, false)
+                        hwBuffer.close()
+
+                        var redPixels = 0
+                        var yellowPixels = 0
+                        if (bitmap != null) {
+                            val w = bitmap.width
+                            val h = bitmap.height
+                            for (x in (w * 0.40).toInt()..(w * 0.60).toInt() step 4) {
+                                for (y in (h * 0.42).toInt()..(h * 0.48).toInt() step 4) {
+                                    val c = bitmap.getPixel(x, y)
+                                    val r = Color.red(c)
+                                    val g = Color.green(c)
+                                    val b = Color.blue(c)
+                                    // Chữ Defeat đỏ rực (r cao, g và b thấp)
+                                    if (r > 180 && g < 90 && b < 90) redPixels++
+                                    // Chữ Victory vàng (r cao, g cao, b thấp)
+                                    if (r > 190 && g > 170 && b < 110) yellowPixels++
+                                }
+                            }
+                            bitmap.recycle()
+                        }
+
+                        if (redPixels > yellowPixels && redPixels > 10) {
+                            // Thua -> lùi bậc (+5 -> +4 -> +3 -> +2 -> +1)
+                            pvpTier++
+                        }
+
+                        // Bấm nút Continue xanh
+                        tapRatio(0.50f, 0.65f)
+                        currentStep = if (pvpCount < 5 && pvpTier <= 4) 14 else 17
+                        scheduleNext(2000)
+                    }
+
+                    override fun onFailure(errorCode: Int) {
+                        // Fallback: cứ bấm Continue
+                        tapRatio(0.50f, 0.65f)
+                        currentStep = if (pvpCount < 5 && pvpTier <= 4) 14 else 17
+                        scheduleNext(2000)
+                    }
+                }
+            )
+        } else {
+            tapRatio(0.50f, 0.65f)
+            currentStep = if (pvpCount < 5 && pvpTier <= 4) 14 else 17
+            scheduleNext(2000)
+        }
+    }
+
     private fun runStep() {
         if (!isRunning) return
 
         when (currentStep) {
-            // 0-1: Đóng Combat summary / Mining offer / popup đầu game
+            // 0: Đóng Combat summary (nút X giống Dragon's Hoard)
             0 -> {
-                tapRatio(0.50f, 0.85f)
+                tapRatio(0.79f, 0.38f)
                 currentStep = 1
                 scheduleNext(1200)
             }
+            // 1: Mở tab Dungeons (giữa) -> Mining offer cũng tự động biến mất
             1 -> {
-                tapRatio(0.82f, 0.25f)
-                currentStep = 2
-                scheduleNext(1200)
-            }
-            // 2: Mở tab Dungeons (giữa)
-            2 -> {
                 tapRatio(0.50f, 0.94f)
-                currentStep = 3
+                currentStep = 2
                 scheduleNext(1500)
             }
-            // 3-5: Dragon's Hoard -> Quick Clear -> Đóng
-            3 -> {
+            // 2-4: Dragon's Hoard -> Quick Clear -> Đóng
+            2 -> {
                 tapRatio(0.50f, 0.34f)
-                currentStep = 4
+                currentStep = 3
                 scheduleNext(1200)
+            }
+            3 -> {
+                tapRatio(0.30f, 0.68f) // Quick Clear
+                currentStep = 4
+                scheduleNext(1500)
             }
             4 -> {
-                tapRatio(0.30f, 0.68f) // Quick Clear
+                tapRatio(0.79f, 0.38f) // Nút X
                 currentStep = 5
-                scheduleNext(1500)
-            }
-            5 -> {
-                tapRatio(0.79f, 0.38f) // Nút X đóng popup
-                currentStep = 6
                 scheduleNext(1000)
             }
-            // 6-8: Zombie Outbreak -> Quick Clear -> Đóng
-            6 -> {
+            // 5-7: Zombie Outbreak -> Quick Clear -> Đóng
+            5 -> {
                 tapRatio(0.50f, 0.58f)
-                currentStep = 7
+                currentStep = 6
                 scheduleNext(1200)
+            }
+            6 -> {
+                tapRatio(0.30f, 0.68f)
+                currentStep = 7
+                scheduleNext(1500)
             }
             7 -> {
-                tapRatio(0.30f, 0.68f)
-                currentStep = 8
-                scheduleNext(1500)
-            }
-            8 -> {
                 tapRatio(0.79f, 0.38f)
-                currentStep = 9
+                currentStep = 8
                 scheduleNext(1000)
             }
-            // 9-11: Cultist Ritual -> Quick Clear -> Đóng
-            9 -> {
+            // 8-10: Cultist Ritual -> Quick Clear -> Đóng
+            8 -> {
                 tapRatio(0.50f, 0.80f)
-                currentStep = 10
+                currentStep = 9
                 scheduleNext(1200)
             }
-            10 -> {
+            9 -> {
                 tapRatio(0.30f, 0.68f)
-                currentStep = 11
+                currentStep = 10
                 scheduleNext(1500)
             }
-            11 -> {
+            10 -> {
                 tapRatio(0.79f, 0.38f)
-                currentStep = 12
+                currentStep = 11
                 scheduleNext(1000)
             }
-            // 12: Mở tab Events (tab thứ 4)
-            12 -> {
+            // 11: Mở tab Events (tab thứ 4)
+            11 -> {
                 tapRatio(0.70f, 0.94f)
+                currentStep = 12
+                scheduleNext(1500)
+            }
+            // 12: Chọn PvP (mục đầu tiên)
+            12 -> {
+                tapRatio(0.50f, 0.28f)
                 currentStep = 13
                 scheduleNext(1500)
             }
-            // 13: Chọn PvP (mục đầu tiên)
-            13 -> {
-                tapRatio(0.50f, 0.28f)
-                currentStep = 14
-                scheduleNext(1500)
-            }
-            // 14: Bấm nút Challenge (bảng Grandmaster)
-            14 -> {
+            // 13-14: Bấm nút Challenge (bảng Grandmaster)
+            13, 14 -> {
                 tapRatio(0.50f, 0.81f)
                 currentStep = 15
                 scheduleNext(1500)
@@ -163,17 +224,15 @@ class AutoGService : AccessibilityService() {
                     tapRatio(0.76f, yPositions[pvpTier])
                     pvpCount++
                     currentStep = 16
-                    scheduleNext(8000) // Chờ trận PvP
+                    scheduleNext(9000) // Chờ trận PvP kết thúc
                 } else {
                     currentStep = 17
-                    scheduleNext(1500)
+                    scheduleNext(1200)
                 }
             }
-            // 16: Đóng màn hình kết quả PvP & quay lại đánh tiếp
+            // 16: Kiểm tra Victory (vàng) / Defeat (đỏ) rồi bấm Continue
             16 -> {
-                tapRatio(0.50f, 0.85f)
-                currentStep = 14 // Mở lại bảng Choose an Opponent
-                scheduleNext(2000)
+                checkPvpDefeatAndContinue()
             }
             // 17: Đóng bảng Grandmaster (nút X góc trên phải)
             17 -> {
@@ -200,7 +259,7 @@ class AutoGService : AccessibilityService() {
             }
             // 20: Đóng kết quả Boss Rush rồi đánh tiếp
             20 -> {
-                tapRatio(0.50f, 0.85f)
+                tapRatio(0.50f, 0.65f)
                 currentStep = 19
                 scheduleNext(2000)
             }
