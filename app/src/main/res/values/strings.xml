@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Auto G</string>
+    <string name="accessibility_service_description">Dịch vụ tự động chạm và làm nhiệm vụ cho game Dungeon Rush.</string>
+</resources>

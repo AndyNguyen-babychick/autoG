@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="20dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Auto G - Dungeon Rush"
+            android:textSize="22sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="8dp" />
+
+        <TextView
+            android:id="@+id/tvStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Trạng thái: Chưa bật quyền Hỗ trợ tiếp cận"
+            android:textSize="14sp"
+            android:layout_marginBottom="16dp" />
+
+        <Button
+            android:id="@+id/btnPermission"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="1. Bật quyền Accessibility cho Auto G"
+            android:layout_marginBottom="12dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Package name game (tự điền sẵn hoặc sửa nếu khác):"
+            android:textSize="13sp" />
+
+        <EditText
+            android:id="@+id/etPackage"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Ví dụ: com.lavalabs.dungeonrush"
+            android:text="com.lavalabs.dungeonrush"
+            android:layout_marginBottom="12dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Tỷ lệ thắng/thua PvP: Chọn nút bắt đầu (+5)"
+            android:textSize="13sp" />
+
+        <Spinner
+            android:id="@+id/spPvpStart"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp" />
+
+        <Button
+            android:id="@+id/btnStart"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:text="2. MỞ GAME &amp; CHẠY AUTO"
+            android:textStyle="bold"
+            android:layout_marginBottom="8dp" />
+
+        <Button
+            android:id="@+id/btnStop"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="DỪNG AUTO" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:textSize="12sp"
+            android:text="Kịch bản chạy tự động:\n1. Mở Dungeon Rush\n2. Đóng Combat summary / Mining offer / popup\n3. Vào tab Nhiệm vụ (giữa) -> Quick Clear 1, 2, 3\n4. Vào tab thứ 4 -> PvP -> Challenge -> +5 (nếu thua tự lùi +4, +3, +2, +1)\n5. Vào Boss Rush (mục 3) -> Fight -> đợi 30s x 5 lần." />
+
+    </LinearLayout>
+</ScrollView>
